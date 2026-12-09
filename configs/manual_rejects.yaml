@@ -1,0 +1,7 @@
+# Images rejected in the manual pass of the dataset filter step. Look at the contact sheets
+# in data/processed/steps/3_filter/contact_sheets/ (each image is labelled with its id), add
+# the ones to drop here with a short reason, then rerun:  python -m vncult.data.filter
+#
+# Format:   "<id>": "<reason>"
+# Example:  "commons_12345678": "not an áo dài: modern evening dress"
+{}

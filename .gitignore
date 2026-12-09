@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Large or regenerable artifacts
+data/
+outputs/
+logs/
+.run.lock
+runs/
+wandb/
+*.safetensors
+*.ckpt
+
+# Secrets
+.env

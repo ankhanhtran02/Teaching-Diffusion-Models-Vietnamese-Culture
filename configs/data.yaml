@@ -1,0 +1,158 @@
+# Phase 2 dataset pipeline configuration. Every step reads this file:
+#   python -m vncult.data.pipeline            # all steps
+#   python -m vncult.data.<step> --help       # one step
+# Changing a source (categories, searches, limits) makes the next fetch re-query Commons.
+version: 1
+seed: 0
+
+# Wikimedia Commons sources. Concept ids and names come from src/vncult/eval/prompts.yaml.
+commons:
+  api: https://commons.wikimedia.org/w/api.php
+  thumb_width: 1920              # a standard Commons thumbnail width; smaller originals come as-is
+  max_depth: 2                   # subcategory levels below each listed category
+  max_categories_per_concept: 40
+  max_candidates_per_concept: 300
+  # Wikimedia limits clients that don't identify themselves to about 10 API requests a
+  # minute, and clients with contact details in the User-Agent to 200. Set the environment
+  # variable VNCULT_WIKIMEDIA_CONTACT (an email, a URL or "User:<name>") to be identified.
+  rate_limits:                   # requests per minute, one request at a time
+    unidentified: {api: 9, download: 20}
+    identified: {api: 150, download: 100}
+  # Licenses to keep, by normalized code. NC and ND are never kept; neither are GFDL-only,
+  # Free Art License or other licenses not listed here.
+  licenses: [cc0, pd, cc-by, cc-by-sa]
+  mimes: [image/jpeg, image/png, image/webp]
+  # Subcategories whose names match one of these are not entered.
+  exclude_category_patterns:
+    - '(?i)\bmaps?\b'
+    - '(?i)\bvideos?\b'
+    - '(?i)\blogos?\b'
+    - '(?i)\bin art\b'
+    - '(?i)drawings|paintings|illustrations'
+    - '(?i)postage stamps'
+    - '(?i)miniland|legoland'
+    - '(?i)^taken with'
+    - '(?i)\baudio\b'
+
+# Per concept: Commons categories (walked breadth-first), optional full-text file searches,
+# subcategories to skip, a gloss that tells the captioning VLM what the concept is, prompts
+# for the CLIP on-topic score, and confusable terms that captions must not use.
+concepts:
+  ao_dai:
+    categories: ["Áo dài"]
+    gloss: >-
+      the Vietnamese national dress: a long, close-fitting silk tunic with high side slits,
+      worn over loose trousers
+    clip_prompts:
+      - a photo of a woman wearing an ao dai, a long Vietnamese silk tunic over trousers
+      - a photo of a person wearing a Vietnamese áo dài
+      - a photo of a long Vietnamese dress with high side slits worn over trousers
+    confusions: [qipao, cheongsam, kimono, hanbok, hanfu, yukata, sari, kurta, chinese dress]
+
+  non_la:
+    categories: ["Conical straw hats in Vietnam"]
+    searches: ['"nón lá"']
+    gloss: >-
+      the Vietnamese conical leaf hat, woven from palm leaves on a bamboo frame, often tied
+      with a ribbon under the chin
+    clip_prompts:
+      - a photo of a person wearing a Vietnamese conical hat
+      - a photo of a nón lá, a Vietnamese conical palm-leaf hat
+      - a photo of conical palm-leaf hats in Vietnam
+    confusions: [coolie hat, kasa, salakot, sakkat, chinese hat, japanese hat]
+
+  tet:
+    categories: ["Tết"]
+    exclude_categories: ["Bánh chưng", "Tết Wikipedia logos", "Tết Wiktionary logos",
+                         "Ochnaceae in Vietnam"]
+    gloss: >-
+      the Vietnamese Lunar New Year festival: peach and yellow apricot blossoms, kumquat
+      trees, red and yellow decorations, ancestral offerings and family feasts
+    clip_prompts:
+      - a photo of Vietnamese Lunar New Year decorations
+      - a photo of a family celebrating Tết in Vietnam
+      - a photo of yellow apricot blossoms and red decorations for the Vietnamese New Year
+    confusions: [chinese new year, spring festival, seollal]
+
+  banh_chung:
+    categories: ["Bánh chưng"]
+    searches: ['"bánh chưng"']
+    gloss: >-
+      a square Vietnamese cake of glutinous rice, mung beans and pork, wrapped in green dong
+      leaves and tied with bamboo strings, made for Tết
+    clip_prompts:
+      - a photo of a square rice cake wrapped in green leaves
+      - a photo of bánh chưng, a Vietnamese square sticky rice cake
+      - a photo of a sliced square sticky rice cake with mung bean and pork filling
+    confusions: [zongzi, mochi, tamale, rice dumpling]
+
+  hoi_an:
+    categories: ["Hoi An Old Town", "Night in Hoi An", "Quality images of Hoi An"]
+    gloss: >-
+      the old trading-port town in central Vietnam: yellow-walled shophouses with wooden
+      fronts and tiled roofs, silk lanterns, and the Thu Bồn river
+    clip_prompts:
+      - a photo of a street in Hoi An ancient town in Vietnam
+      - a photo of old yellow shophouses with silk lanterns in Hoi An
+      - a photo of the old town of Hội An, Vietnam
+    confusions: [kyoto, chinatown]
+
+  dinh_lang:
+    categories: ["Communal houses"]
+    exclude_categories: ["Minh Huong Ancesor Worship House"]
+    gloss: >-
+      a Vietnamese village communal house: a large wooden hall with a sweeping curved tiled
+      roof on many wooden columns, where the village worships its guardian spirit and meets
+    clip_prompts:
+      - a photo of a Vietnamese village communal house with a curved tiled roof
+      - a photo of a đình, a traditional Vietnamese communal house
+      - a photo of an old wooden hall in a Vietnamese village
+    confusions: [pagoda, chinese temple, japanese temple, shrine]
+
+# The author's own photos: data/raw/own/<concept id>/*.jpg|png|webp. Set the author and the
+# license you publish them under before adding any.
+own_photos:
+  dir: raw/own                   # relative to the data root
+  author: ""
+  license: CC BY 4.0
+  license_code: cc-by
+
+# CLIP model shared by dedupe and filter (and later by the Phase 6 memorization check).
+clip_model: openai/clip-vit-large-patch14
+
+dedupe:
+  phash_max_distance: 6          # bits out of 64
+  clip_min_cosine: 0.95
+
+filter:
+  min_short_side: 768
+  max_aspect: 2.0                # long side / short side; wider images fall outside SDXL buckets
+  min_concept_similarity: 0.18   # CLIP cosine, image vs the concept's best prompt
+  max_junk_prob: 0.5
+  junk_prompts:
+    - a map
+    - a diagram or chart
+    - a page of text
+    - a screenshot
+    - a logo
+    - a drawing or illustration
+    - a postage stamp
+  nsfw_model: Falconsai/nsfw_image_detection
+  max_nsfw_prob: 0.5
+  max_watermark_prob: 0.9
+  watermark_prompts: [a photo with a watermark, a photo with a copyright logo over it]
+  clean_prompts: [a photo]
+  manual_rejects: configs/manual_rejects.yaml
+
+caption:
+  model: Qwen/Qwen3-VL-8B-Instruct      # on a GPU (the newer equivalent of Qwen2.5-VL-7B)
+  cpu_model: Qwen/Qwen3-VL-2B-Instruct  # on the CPU: an 8B VLM takes minutes per image there
+  max_image_side: 512                   # the VLM sees the image at this size
+  max_new_tokens: 160
+
+split:
+  test_fraction: 0.15            # the held-out test set; never trained on
+  # Images this similar are "related" (same scene, same shoot) and go to the same side.
+  # Looser than the dedupe thresholds, so no near-duplicate pair can straddle the split.
+  group_phash_max_distance: 10
+  group_clip_min_cosine: 0.90

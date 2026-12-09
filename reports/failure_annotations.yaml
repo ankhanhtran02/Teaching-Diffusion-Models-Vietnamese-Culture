@@ -1,0 +1,15 @@
+# One line per concept describing how the base model drifts, written after looking at the
+# renders (reports/figures/failure_gallery/<concept>.png shows every seed). The gallery
+# prints each line under its concept's row:  python -m vncult.eval.gallery
+# Name what you see, e.g. "mandarin collar and side slit of a qipao; red Chinese lanterns".
+ao_dai: ""
+non_la: ""
+tet: ""
+banh_chung: ""
+hoi_an: ""
+dinh_lang: ""
+qipao: ""
+kimono: ""
+hanbok: ""
+chinese_new_year: ""
+japanese_temple: ""

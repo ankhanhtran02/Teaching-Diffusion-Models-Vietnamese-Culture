@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vncult"
+version = "0.1.0"
+description = "Teaching diffusion models Vietnamese culture: SDXL LoRA, evaluation and attention analysis."
+requires-python = ">=3.10"
+# torch and torchvision are deliberately not listed. They come from the NGC container
+# (or a CUDA build you install first, see README). Listing them lets pip swap the CUDA
+# build for a generic PyPI wheel.
+dependencies = [
+  "diffusers>=0.30",
+  "transformers>=4.44",
+  "peft>=0.12",
+  "accelerate>=0.33",
+  "safetensors",
+  "huggingface_hub",
+  "datasets",
+  "torchmetrics[image]",
+  "torch-fidelity",
+  "open_clip_torch",
+  "imagehash",
+  "opencv-python-headless",
+  "gradio>=4",
+  "pandas",
+  "pyarrow",
+  "pyyaml",
+  "pillow",
+  "matplotlib",
+  "tensorboard",
+  "tqdm",
+  "requests",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vncult = ["eval/*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

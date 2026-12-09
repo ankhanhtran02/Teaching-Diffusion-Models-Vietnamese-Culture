@@ -1,0 +1,111 @@
+# Canonical prompt set. Every phase renders these prompts with these settings, so the
+# base model, each ablation run and the final LoRA are compared on the same images.
+# Changing a prompt or a generation setting makes earlier renders stale: bump `version`.
+version: 1
+
+generation:
+  seeds: [0, 1, 2, 3]
+  steps: 30
+  guidance_scale: 7.0
+  height: 1024
+  width: 1024
+  scheduler: euler        # EulerDiscreteScheduler, the SDXL base default
+  negative_prompt: "lowres, blurry, deformed, watermark, text"
+
+# Templates, in the order the gallery shows them. Each target concept fills in all four.
+# They differ from `scene` by one change each, so a difference in the images can be traced
+# to that change.
+templates:
+  bare: the concept name alone
+  scene: the concept in an everyday scene
+  vietnamese: the scene, with "Vietnamese" (or "Vietnam") added
+  no_diacritics: the scene, spelled without diacritics (links to the tokenizer analysis)
+
+# Vietnamese concepts the base model gets wrong.
+concepts:
+  - id: ao_dai
+    name: áo dài
+    prompts:
+      bare: "áo dài"
+      scene: "a photo of a young woman wearing an áo dài, standing in a park"
+      vietnamese: "a photo of a young woman wearing a Vietnamese áo dài, standing in a park"
+      no_diacritics: "a photo of a young woman wearing an ao dai, standing in a park"
+
+  - id: non_la
+    name: nón lá
+    prompts:
+      bare: "nón lá"
+      scene: "a photo of a woman wearing a nón lá, walking down a city street"
+      vietnamese: "a photo of a woman wearing a Vietnamese nón lá, walking down a city street"
+      no_diacritics: "a photo of a woman wearing a non la, walking down a city street"
+
+  - id: tet
+    name: Tết
+    prompts:
+      bare: "Tết"
+      scene: "a photo of a family celebrating Tết at home"
+      vietnamese: "a photo of a family celebrating Vietnamese Tết at home"
+      no_diacritics: "a photo of a family celebrating Tet at home"
+
+  - id: banh_chung
+    name: bánh chưng
+    prompts:
+      bare: "bánh chưng"
+      scene: "a photo of a plate of bánh chưng on a wooden table"
+      vietnamese: "a photo of a plate of Vietnamese bánh chưng on a wooden table"
+      no_diacritics: "a photo of a plate of banh chung on a wooden table"
+
+  - id: hoi_an
+    name: Hội An
+    prompts:
+      bare: "Hội An"
+      scene: "a photo of a street in Hội An at dusk"
+      vietnamese: "a photo of a street in Hội An, Vietnam, at dusk"
+      no_diacritics: "a photo of a street in Hoi An at dusk"
+
+  - id: dinh_lang
+    name: đình làng
+    prompts:
+      bare: "đình làng"
+      scene: "a photo of an old đình làng in the countryside"
+      vietnamese: "a photo of an old Vietnamese đình làng in the countryside"
+      no_diacritics: "a photo of an old dinh lang in the countryside"
+
+# Neighbouring-culture controls. Their `scene` prompt matches the paired concept's scene
+# word for word except for the concept, so the two can be compared directly. Phase 6
+# re-renders them after the LoRA to check for concept bleed.
+controls:
+  - id: qipao
+    name: qipao
+    pairs_with: ao_dai
+    prompts:
+      bare: "qipao"
+      scene: "a photo of a young woman wearing a qipao, standing in a park"
+
+  - id: kimono
+    name: kimono
+    pairs_with: ao_dai
+    prompts:
+      bare: "kimono"
+      scene: "a photo of a young woman wearing a kimono, standing in a park"
+
+  - id: hanbok
+    name: hanbok
+    pairs_with: ao_dai
+    prompts:
+      bare: "hanbok"
+      scene: "a photo of a young woman wearing a hanbok, standing in a park"
+
+  - id: chinese_new_year
+    name: Chinese New Year
+    pairs_with: tet
+    prompts:
+      bare: "Chinese New Year"
+      scene: "a photo of a family celebrating Chinese New Year at home"
+
+  - id: japanese_temple
+    name: Japanese temple
+    pairs_with: dinh_lang
+    prompts:
+      bare: "Japanese temple"
+      scene: "a photo of an old Japanese temple in the countryside"
