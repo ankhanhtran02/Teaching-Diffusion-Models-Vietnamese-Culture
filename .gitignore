@@ -7,7 +7,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Large or regenerable artifacts
-data/
+/data/
 outputs/
 logs/
 .run.lock
